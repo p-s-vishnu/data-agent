@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Agent - AI Data Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-user: #e8f0fe;
+            --bg-ai: #f1f3f4;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --border-color: #dadce0;
+            --accent-color: #1a73e8;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #202124;
+                --bg-secondary: #292a2d;
+                --bg-user: #1e3a5f;
+                --bg-ai: #303134;
+                --text-primary: #e8eaed;
+                --text-secondary: #9aa0a6;
+                --border-color: #3c4043;
+                --accent-color: #8ab4f8;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Google Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .gradient-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .thinking-dot {
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        .thinking-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .thinking-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .sql-block {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .example-card {
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: var(--accent-color);
+        }
+
+        .chat-container {
+            height: calc(100vh - 200px);
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        pre code.hljs {
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Header -->
+    <header class="border-b sticky top-0 z-10 bg-opacity-95 backdrop-blur-sm" style="border-color: var(--border-color); background: var(--bg-primary);">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="gradient-icon w-10 h-10 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-normal" style="color: var(--text-primary);">Data Agent</h1>
+            </div>
+            <button id="clearChat" class="px-4 py-2 rounded-full text-sm font-medium transition-colors" style="color: var(--text-secondary); background: var(--bg-secondary);">
+                Clear chat
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 py-6">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="mb-8">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-light mb-3" style="color: var(--text-primary);">Hello, how can I help you today?</h2>
+                <p class="text-lg" style="color: var(--text-secondary);">Ask me anything about your data</p>
+            </div>
+
+            <!-- Example Questions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <button class="example-card text-left p-5 rounded-2xl cursor-pointer" style="background: var(--bg-secondary);" data-example="Show me the top 5 customers by revenue">
+                    <div class="text-sm font-medium mb-2" style="color: var(--accent-color);">📊 Analysis</div>
+                    <div style="color: var(--text-primary);">Show me the top 5 customers by revenue</div>
+                </button>
+                <button class="example-card text-left p-5 rounded-2xl cursor-pointer" style="background: var(--bg-secondary);" data-example="What were the total sales last month?">
+                    <div class="text-sm font-medium mb-2" style="color: var(--accent-color);">💰 Sales</div>
+                    <div style="color: var(--text-primary);">What were the total sales last month?</div>
+                </button>
+                <button class="example-card text-left p-5 rounded-2xl cursor-pointer" style="background: var(--bg-secondary);" data-example="Which products have the highest profit margin?">
+                    <div class="text-sm font-medium mb-2" style="color: var(--accent-color);">🎯 Insights</div>
+                    <div style="color: var(--text-primary);">Which products have the highest profit margin?</div>
+                </button>
+                <button class="example-card text-left p-5 rounded-2xl cursor-pointer" style="background: var(--bg-secondary);" data-example="Show me customer growth trends this year">
+                    <div class="text-sm font-medium mb-2" style="color: var(--accent-color);">📈 Trends</div>
+                    <div style="color: var(--text-primary);">Show me customer growth trends this year</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Container -->
+        <div id="chatContainer" class="chat-container mb-6"></div>
+
+        <!-- Input Form -->
+        <div class="sticky bottom-4">
+            <form id="chatForm" class="relative">
+                <div class="rounded-3xl shadow-lg overflow-hidden" style="background: var(--bg-secondary); border: 1px solid var(--border-color);">
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Ask about your data..."
+                        class="w-full px-6 py-4 pr-14 text-base outline-none"
+                        style="background: transparent; color: var(--text-primary);"
+                        autocomplete="off"
+                    />
+                    <button
+                        type="submit"
+                        id="sendButton"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center transition-all"
+                        style="background: var(--accent-color);"
+                        disabled
+                    >
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Disclaimer -->
+            <p class="text-center text-xs mt-3" style="color: var(--text-secondary);">
+                Data Agent can make mistakes. Verify important information.
+            </p>
+        </div>
+    </main>
+
+    <script src="/static/chat.js"></script>
+</body>
+</html>
